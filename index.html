@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
+<title>Terrains et appartements</title>
+<style>
+:root{--ink:#14231d;--muted:#5b6b63;--line:#dfe5e0;--bg:#f6f8f5;--green:#0f5c4d;--green-d:#0a4034;--ochre:#e3a92b;--red:#b3402f;--r:10px}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:inherit;text-decoration:none}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--green);color:#fff}
+.brand{font-weight:700;font-size:1.15rem}
+.ghost{font-size:.9rem;border:1px solid rgba(255,255,255,.5);padding:6px 12px;border-radius:99px}
+.foot{text-align:center;color:var(--muted);font-size:.85rem;padding:24px}
+h1{font-size:1.6rem;line-height:1.2;margin-bottom:4px}
+h2{font-size:1.2rem;margin:20px 0 10px}
+.sub,.meta{color:var(--muted)}.sub{margin-bottom:16px}.meta{font-size:.9rem}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.filters .wide{grid-column:1/-1}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:var(--r);font:inherit;background:#fff}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:block}
+.card .img{aspect-ratio:4/3;background:#e4eae6 center/cover no-repeat;position:relative}
+.badge{position:absolute;top:10px;left:10px;background:var(--ochre);color:#2a1d00;font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:99px}
+.badge.off{background:#444;color:#fff}
+.card .body{padding:12px 14px 14px}
+.price{font-weight:700;color:var(--green);font-size:1.05rem}
+.btn{display:inline-block;background:var(--green);color:#fff;border:0;padding:12px 18px;border-radius:var(--r);font:inherit;font-weight:600;cursor:pointer;text-align:center}
+.btn:hover{background:var(--green-d)}
+.btn.wa{background:#1fa855;display:block}
+.btn.line{background:#fff;color:var(--green);border:1px solid var(--green)}
+.btn.danger{background:#fff;color:var(--red);border:1px solid var(--red)}
+.btn.sm{padding:7px 12px;font-size:.88rem}
+.btn.full{width:100%;margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>div{flex:1;min-width:140px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.gallery a:first-child{grid-column:1/-1}
+.gallery a{display:block}
+.gallery img{width:100%;border-radius:var(--r);aspect-ratio:4/3;object-fit:cover}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.facts div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.facts b{display:block;font-size:.8rem;color:var(--muted);font-weight:500}
+.msg{padding:10px 12px;border-radius:var(--r);margin:10px 0;font-size:.92rem}
+.msg.ok{background:#e3f4ea;color:#0b5b2e}.msg.err{background:#fbe8e4;color:var(--red)}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.thumb{width:64px;height:64px;border-radius:8px;background:#e4eae6 center/cover;flex:none}
+.grow{flex:1;min-width:0}
+@media(min-width:700px){
+ .filters{grid-template-columns:repeat(4,1fr)}.filters .wide{grid-column:auto}
+ .gallery{grid-template-columns:repeat(3,1fr)}
+ .detail{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:start}
+}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;padding:8px 14px;border-radius:99px;font-size:.92rem;background:#eef2ee}
+.nav a.cta{border:1px solid var(--green);color:var(--green);background:#fff;font-weight:600}
+.nav a.on{background:var(--green);color:#fff}
+.cw{position:relative}
+.fav{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.93);font-size:1.3rem;line-height:1;cursor:pointer;color:var(--ink)}
+.fav.on{color:#c0392b}
+.btn.favbtn.on{color:#c0392b;border-color:#c0392b}
+.menu{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 12px;margin-bottom:16px}
+.menu-title{font-size:1.5rem;text-transform:uppercase;color:var(--green);letter-spacing:.3px;margin:0}
+.menu-sub{font-size:.8rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:6px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#f1f3f1;border-radius:14px;padding:12px 4px;font-weight:600;font-size:.74rem;line-height:1.2;text-align:center;color:var(--ink);min-height:76px}
+.tile svg{width:26px;height:26px}
+.tile svg{color:var(--green)}
+.tile:active{background:#e3e9e4}
+body.home .top{display:none}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.brand{display:flex;align-items:center;gap:8px}
+.menu-title{display:flex;align-items:center;gap:10px}
+.chips{margin:6px 0 12px}
+.chip{display:inline-block;background:#e3f4ea;color:#0b5b2e;border-radius:99px;padding:5px 12px;font-size:.88rem;margin:0 6px 6px 0}
+label.chk{display:inline-flex;align-items:center;gap:6px;margin:0 8px 8px 0;padding:8px 12px;background:#eef2ee;border-radius:99px;font-size:.9rem;color:var(--ink)}
+label.chk input{width:auto}
+.pv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.pv .ph{position:relative;width:84px;height:84px;border-radius:8px;background:#e4eae6 center/cover}
+.pv .ph button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;line-height:1}
+.st{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.82rem;font-weight:600}
+.st.ok{background:#e3f4ea;color:#0b5b2e}.st.wait{background:#fff3d6;color:#7a5400}.st.late{background:#fbe8e4;color:var(--red)}.st.due{background:#eef2ee;color:var(--muted)}
+summary{cursor:pointer}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
+.sec-h h2{margin:0}.sec-h a{color:var(--green);font-size:.9rem;text-decoration:underline}
+.rail{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail .cw{flex:0 0 72%;max-width:300px;scroll-snap-align:start}
+.acts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.act{display:flex;flex-direction:column;background:#f1f3f1;border-radius:12px;padding:10px 12px}
+.act b{font-size:1.1rem}.act span{font-size:.8rem;color:var(--muted)}
+.bars{display:flex;gap:6px;height:160px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;gap:4px}
+.track{flex:1;display:flex;align-items:flex-end;width:100%}
+.bar{width:100%;background:var(--green);border-radius:4px 4px 0 0;min-height:2px}
+.bcol span{font-size:.7rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><a href="#/" class="brand" id="brand"></a></header>
+<nav class="nav" id="nav" aria-label="Menu principal"></nav>
+<main id="app"></main>
+<footer class="foot" id="foot"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const CFG = {
+  SUPABASE_URL: 'https://aescpeokhhnhytntidat.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_0BTUABH34B8A9lL6-b-sfg_FM5gV4-z',
+  WHATSAPP: '22654912860',
+  AGENCE: 'Immo Faso'
+};
+
+const $ = (s) => document.querySelector(s);
+const app = $('#app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fcfa = (n) => n == null ? '' : new Intl.NumberFormat('fr-FR').format(n) + ' FCFA';
+const STATUS = { disponible:'Disponible', reserve:'Réservé', vendu:'Vendu', loue:'Loué' };
+const TYPES = { terrain:'Terrain', maison:'Maison', appartement:'Appartement', commerce:'Commerce' };
+const isRent = (p) => (p.offer || (p.type === 'appartement' ? 'location' : 'vente')) === 'location';
+const wa = (t, n = CFG.WHATSAPP) => `https://wa.me/${n}?text=${encodeURIComponent(t)}`;
+const msg = (t, ok = true) => t ? `<div class="msg ${ok ? 'ok' : 'err'}">${esc(t)}</div>` : '';
+
+const NAV = [['', 'Accueil'], ['terrains', 'Terrains'], ['maisons', 'Maisons'], ['locations', 'Locations'],
+  ['commerces', 'Commerces'], ['publier', 'Publier un bien'], ['favoris', 'Favoris'], ['compte', 'Mon compte']];
+
+const ICONS = {
+  '': '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  terrains: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  maisons: '<path d="M3 21V7l7-4v18"/><path d="M10 9h11v12H10"/><path d="M6 10h1M6 14h1M14 13h3M14 17h3"/>',
+  locations: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/>',
+  commerces: '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v9h14v-9"/><path d="M10 21v-5h4v5"/>',
+  publier: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  favoris: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+  compte: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
+};
+const houseSVG = (n) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS['']}</svg>`;
+function menuHTML() {
+  return `<section class="menu"><h1 class="menu-title">${houseSVG(30)}<span>${esc(CFG.AGENCE)}</span></h1><div class="menu-sub">Menu principal</div>
+  <div class="tiles">${NAV.map(([k, l]) => `<a class="tile" href="#/${k}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg><span>${l}</span></a>`).join('')}</div></section>`;
+}
+const SECTIONS = {
+  terrains: ['Terrains', (p) => p.type === 'terrain'],
+  maisons: ['Maisons', (p) => p.type === 'maison'],
+  locations: ['Locations', isRent],
+  commerces: ['Commerces', (p) => p.type === 'commerce'],
+};
+
+$('#brand').innerHTML = houseSVG(24) + '<span>' + esc(CFG.AGENCE) + '</span>';
+$('#foot').textContent = `© ${new Date().getFullYear()} ${CFG.AGENCE} · version 8`;
+document.title = `${CFG.AGENCE} · Terrains, maisons, locations et commerces`;
+
+const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
+
+let items = null, filters = { type:'', city:'', max:'' }, user = null, flash = '', curKey = '', lastKey = null, curView = '';
+let favs = [];
+try { favs = JSON.parse(localStorage.getItem('favs') || '[]'); } catch (e) {}
+const isFav = (id) => favs.includes(id);
+
+function paintNav(cur) {
+  $('#nav').innerHTML = NAV.map(([k, l]) =>
+    `<a href="#/${k}" class="${k === cur ? 'on' : ''} ${k === 'publier' ? 'cta' : ''}">${l}</a>`).join('');
+}
+
+/* ---------- Favoris ---------- */
+function toggleFav(id, ev) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  favs = isFav(id) ? favs.filter((x) => x !== id) : [...favs, id];
+  try { localStorage.setItem('favs', JSON.stringify(favs)); } catch (e) {}
+  document.querySelectorAll(`[data-fav="${id}"]`).forEach((b) => {
+    const on = isFav(id);
+    b.classList.toggle('on', on);
+    b.textContent = b.classList.contains('favbtn')
+      ? (on ? '♥ Retirer des favoris' : '♡ Ajouter aux favoris') : (on ? '♥' : '♡');
+  });
+  if (curView === 'favoris') favoris();
+}
+
+function cardHTML(p) {
+  const off = p.status !== 'disponible';
+  const d = [p.rooms && p.rooms + ' pièces', p.area_m2 && p.area_m2 + ' m²', p.type === 'terrain' && p.doc_type]
+    .filter(Boolean).join(' · ');
+  const bg = p.photos?.[0] ? `style="background-image:url('${esc(p.photos[0])}')"` : '';
+  const id = esc(p.id);
+  return `<div class="cw"><a class="card" href="#/bien/${id}">
+    <div class="img" ${bg}><span class="badge ${off ? 'off' : ''}">${STATUS[p.status]}</span></div>
+    <div class="body"><div class="price">${fcfa(p.price)}${isRent(p) ? ' / mois' : ''}</div>
+    <b>${esc(p.title)}</b><div class="meta">${esc([p.quarter, p.city].filter(Boolean).join(', '))}</div>
+    <div class="meta">${esc(TYPES[p.type] || '')} · ${isRent(p) ? 'À louer' : 'À vendre'}${d ? ' · ' + esc(d) : ''}</div></div></a>
+    <button class="fav ${isFav(p.id) ? 'on' : ''}" data-fav="${id}" aria-label="Favori" onclick="toggleFav('${id}',event)">${isFav(p.id) ? '♥' : '♡'}</button></div>`;
+}
+
+/* ---------- Catalogue (Accueil, Terrains, Maisons, Locations, Commerces) ---------- */
+async function loadItems() {
+  if (items) return true;
+  const { data, error } = await sb.from('properties').select('*').eq('published', true).eq('approval', 'approved').order('created_at', { ascending:false });
+  if (error) return false;
+  items = data; return true;
+}
+async function catalogue(key) {
+  curKey = key;
+  if (lastKey !== key) { filters = { type:'', city:'', max:'' }; lastKey = key; }
+  const sec = SECTIONS[key];
+  app.innerHTML = `${sec ? `<h1>${sec[0]}</h1>` : menuHTML() + '<div id="act"></div><h2>Dernières annonces</h2><p class="sub">Contactez-nous directement sur WhatsApp pour organiser une visite.</p>'}
+  <div class="filters" style="margin-top:12px">
+    ${sec ? '' : `<select id="ft" aria-label="Type de bien"><option value="">Tous les biens</option>
+      <option value="terrain">Terrains</option><option value="maison">Maisons</option>
+      <option value="appartement">Appartements</option><option value="commerce">Commerces</option></select>`}
+    <input id="fc" placeholder="Ville ou quartier">
+    <input id="fm" class="${sec ? '' : 'wide'}" type="number" inputmode="numeric" placeholder="Prix maximum (FCFA)">
+  </div><div id="list"><p class="meta">Chargement…</p></div>`;
+  if ($('#ft')) $('#ft').value = filters.type;
+  $('#fc').value = filters.city; $('#fm').value = filters.max;
+  ['ft', 'fc', 'fm'].forEach((id) => $('#' + id)?.addEventListener('input', () => {
+    filters = { type: $('#ft')?.value || '', city: $('#fc').value, max: $('#fm').value }; paintList();
+  }));
+  if (!sec) homeActivity();
+  const ok = await loadItems();
+  if (!$('#list')) return;
+  if (!ok) { $('#list').innerHTML = msg('Impossible de charger les biens. Réessayez.', false); return; }
+  paintList();
+}
+function paintList() {
+  if (!$('#list') || !items) return;
+  const f = filters, sec = SECTIONS[curKey];
+  if (!sec && !f.type && !f.city && !f.max) {
+    const seen = new Set();
+    const rows = [['locations', 'Locations'], ['maisons', 'Maisons'], ['terrains', 'Terrains'], ['commerces', 'Commerces']].map(([k, l]) => {
+      const arr = items.filter((p) => SECTIONS[k][1](p) && !seen.has(p.id));
+      arr.forEach((p) => seen.add(p.id));
+      return arr.length ? `<div class="sec-h"><h2>${l}</h2><a href="#/${k}">Voir tout ›</a></div><div class="rail">${arr.slice(0, 8).map(cardHTML).join('')}</div>` : '';
+    }).join('');
+    $('#list').innerHTML = rows || '<p class="meta">Aucune annonce pour le moment.</p>';
+    return;
+  }
+  const shown = items.filter((p) => (!sec || sec[1](p)) && (!f.type || p.type === f.type)
+    && (!f.city || `${p.city} ${p.quarter || ''}`.toLowerCase().includes(f.city.toLowerCase()))
+    && (!f.max || p.price <= Number(f.max)));
+  $('#list').innerHTML = shown.length
+    ? `<div class="grid">${shown.map(cardHTML).join('')}</div>`
+    : '<p class="meta">Aucune annonce ne correspond pour le moment.</p>';
+}
+async function homeActivity() {
+  const { data } = await sb.auth.getSession();
+  const u = data.session?.user;
+  if (!u) return;
+  const adm = (await sb.from('profiles').select('role').eq('id', u.id).maybeSingle()).data?.role === 'admin';
+  const scope = (qq) => adm ? qq : qq.eq('owner_id', u.id);
+  const cnt = (t) => sb.from(t).select('id', { count:'exact', head:true });
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const [dec, vis, pend, mine, news, pays, tenants, recent] = await Promise.all([
+    scope(cnt('rent_payments')).eq('status', 'declared'),
+    cnt('visit_requests').gte('created_at', since),
+    cnt('properties').eq('approval', 'pending'),
+    cnt('properties').eq('owner_id', u.id),
+    cnt('profiles').gte('created_at', since),
+    scope(sb.from('rent_payments').select('tenant_id,amount,status')).eq('period', ym()),
+    scope(sb.from('tenants').select('id,due_day')).eq('active', true),
+    scope(sb.from('rent_payments').select('amount,period,status,tenants(first_name,last_name)')).order('paid_at', { ascending:false }).limit(5)]);
+  if (!$('#act')) return;
+  const rows = pays.data || [];
+  const conf = rows.filter((x) => x.status === 'confirmed');
+  const sum = conf.reduce((a, x) => a + Number(x.amount), 0);
+  const hasPay = new Set(rows.map((x) => x.tenant_id));
+  const late = (tenants.data || []).filter((t) => !hasPay.has(t.id) && new Date().getDate() > t.due_day).length;
+  const cards = [['📋', mine.count || 0, 'mes annonces', '#/compte'], ['👀', vis.count || 0, 'demandes de visite (30 j)', '#/compte'],
+    ['🔔', dec.count || 0, 'loyers à confirmer', '#/compte'], ['✔', conf.length, `loyers payés · ${fcfa(sum)}`, '#/compte'],
+    ['⚠', late, 'loyers en retard', '#/compte']];
+  if (adm) cards.push(['🛡', pend.count || 0, 'annonces à valider', '#/gestion'], ['🆕', news.count || 0, 'nouveaux inscrits (30 j)', '#/gestion']);
+  const last = (recent.data || []).map((x) => `<div class="item" style="padding:8px 0"><div class="grow"><b>${esc(x.tenants?.first_name)} ${esc(x.tenants?.last_name)}</b>
+    <span class="meta">${monthLabel(x.period)} · ${fcfa(x.amount)}</span></div>
+    <span class="st ${x.status === 'confirmed' ? 'ok' : 'wait'}">${x.status === 'confirmed' ? 'Payé' : 'À confirmer'}</span></div>`).join('');
+  $('#act').innerHTML = `<div class="menu"><div class="menu-sub" style="margin-top:0">Mon activité · ${monthLabel(ym())}</div>
+    <div class="acts">${cards.map(([i, n, l, h]) => `<a class="act" href="${h}"><b>${i} ${n}</b><span>${l}</span></a>`).join('')}</div>
+    ${last ? `<div class="menu-sub" style="margin:14px 0 0">Derniers paiements</div>${last}` : ''}</div>`;
+}
+
+/* ---------- Favoris ---------- */
+async function favoris() {
+  curView = 'favoris';
+  app.innerHTML = `<h1>Mes favoris</h1><p class="sub">Les biens enregistrés sur cet appareil.</p><div id="list"><p class="meta">Chargement…</p></div>`;
+  if (!favs.length) { $('#list').innerHTML = '<p class="meta">Aucun favori pour l\'instant. Appuyez sur le cœur d\'un bien pour l\'enregistrer.</p>'; return; }
+  const { data, error } = await sb.from('properties').select('*').in('id', favs).eq('published', true).eq('approval', 'approved');
+  if (!$('#list')) return;
+  if (error) { $('#list').innerHTML = msg('Impossible de charger les favoris. Réessayez.', false); return; }
+  $('#list').innerHTML = data.length ? `<div class="grid">${data.map(cardHTML).join('')}</div>`
+    : '<p class="meta">Ces biens ne sont plus disponibles.</p>';
+}
+
+/* ---------- Fiche d'un bien ---------- */
+async function bien(id) {
+  app.innerHTML = '<p class="meta">Chargement…</p>';
+  const { data: p, error } = await sb.from('properties').select('*').eq('id', id).single();
+  if (error || !p) { app.innerHTML = `<p>Ce bien n'existe plus.</p><br><a class="btn line" href="#/">Voir tous les biens</a>`; return; }
+  const own = (await sb.from('profiles').select('name,whatsapp').eq('id', p.owner_id).maybeSingle()).data;
+  const num = own?.whatsapp || CFG.WHATSAPP;
+  const videoHTML = p.video_url ? `<video controls playsinline preload="metadata" style="width:100%;border-radius:10px;margin-top:12px" src="${esc(p.video_url)}"></video>` : '';
+  const mapHTML = (p.lat != null && p.lng != null) ? `<h2>Localisation</h2>
+    <iframe title="Carte" loading="lazy" style="width:100%;height:260px;border:0;border-radius:10px" src="https://www.openstreetmap.org/export/embed.html?bbox=${p.lng - 0.005},${p.lat - 0.003},${p.lng + 0.005},${p.lat + 0.003}&layer=mapnik&marker=${p.lat},${p.lng}"></iframe>
+    <a class="btn line sm" style="margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}">Itinéraire</a>` : '';
+  const dt = p.details || {};
+  const rms = [['Chambres', dt.chambres], ['Salons', dt.salons], ['Douches / WC', dt.douches]].filter((x) => x[1]);
+  const chips = (dt.equip || []).map((x) => `<span class="chip">${esc(x)}</span>`).join('');
+  const detailsHTML = (rms.length || chips || dt.conditions) ? `<h2>Précisions</h2>
+    ${rms.length ? `<div class="facts">${rms.map(([k, v]) => `<div><b>${k}</b>${esc(v)}</div>`).join('')}</div>` : ''}
+    ${chips ? `<div class="chips">${chips}</div>` : ''}
+    ${dt.conditions ? `<p><b>Conditions :</b> ${esc(dt.conditions)}</p>` : ''}` : '';
+  const facts = [['Type', `${TYPES[p.type] || ''} · ${isRent(p) ? 'À louer' : 'À vendre'}`], ['Statut', STATUS[p.status]],
+    ['Surface', p.area_m2 && p.area_m2 + ' m²'], ['Pièces', p.rooms], ['Caution', p.deposit && fcfa(p.deposit)],
+    ['Document', p.doc_type], ['Localisation', [p.quarter, p.city].filter(Boolean).join(', ')]].filter((x) => x[1]);
+  app.innerHTML = `<a href="javascript:history.back()" class="meta">‹ Retour</a>
+  ${p.photos?.length ? `<div class="gallery">${p.photos.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(p.title)}" loading="lazy"></a>`).join('')}</div>` : ''}
+  ${videoHTML}
+  <div class="detail"><div>
+    <h1 style="margin-top:16px">${esc(p.title)}</h1>
+    <div class="price" style="font-size:1.3rem">${fcfa(p.price)}${isRent(p) ? ' / mois' : ''}</div>
+    <div class="facts">${facts.map(([k, v]) => `<div><b>${k}</b>${esc(v)}</div>`).join('')}</div>
+    ${detailsHTML}
+    ${p.description ? `<p style="white-space:pre-line">${esc(p.description)}</p>` : ''}
+    ${own?.name ? `<p class="meta" style="margin-top:10px">Publié par ${esc(own.name)}</p>` : ''}
+    ${mapHTML}
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <a class="btn wa" target="_blank" rel="noopener" href="${wa(`Bonjour, je suis intéressé par : ${p.title} (${fcfa(p.price)}).`, num)}">Écrire sur WhatsApp</a>
+    <button class="btn line favbtn ${isFav(p.id) ? 'on' : ''}" style="width:100%;margin-top:10px" data-fav="${esc(p.id)}" onclick="toggleFav('${esc(p.id)}',event)">${isFav(p.id) ? '♥ Retirer des favoris' : '♡ Ajouter aux favoris'}</button>
+    <h2>Demander une visite</h2>
+    <form id="vf">
+      <label for="n">Votre nom</label><input id="n" required>
+      <label for="t">Téléphone</label><input id="t" type="tel" inputmode="tel" required>
+      <label for="m">Message (facultatif)</label><textarea id="m" rows="3"></textarea>
+      <div id="vm"></div><button class="btn full">Envoyer la demande</button>
+    </form></div></div>`;
+  $('#vf').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.from('visit_requests').insert({ property_id:id, name:$('#n').value, phone:$('#t').value, message:$('#m').value });
+    $('#vm').innerHTML = error ? msg("L'envoi a échoué. Réessayez ou écrivez-nous sur WhatsApp.", false)
+      : msg('Demande envoyée. Nous vous rappelons rapidement.');
+    if (!error) $('#vf').reset();
+  });
+}
+
+/* ---------- Mon compte / Publier un bien / Administration ---------- */
+let profile = null, gTab = 'pending';
+const APPROVAL = { pending:'⏳ En attente de validation', approved:'✔ Validée', rejected:'✖ Refusée' };
+const ROLE = { owner:'Propriétaire', agency:'Agence', admin:'Administrateur' };
+const fnum = (v) => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+const num = (v) => (v === '' ? null : Number(v));
+const EQUIP = ['Eau (ONEA)', 'Électricité (SONABEL)', 'Forage', 'Cour', 'Clôture', 'Parking', 'Meublé', 'Climatisation', 'Gardien', 'Internet'];
+let keepPhotos = [];
+async function shrink(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const r = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.82));
+    return blob ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+  } catch (e) { return file; }
+}
+function paintOld() {
+  $('#a_old').innerHTML = keepPhotos.map((u, i) =>
+    `<div class="ph" style="background-image:url('${esc(u)}')"><button type="button" data-i="${i}" aria-label="Retirer la photo">✕</button></div>`).join('');
+}
+async function loadProfile() { profile = (await sb.from('profiles').select('*').eq('id', user.id).maybeSingle()).data || null; }
+
+function newPassword() {
+  app.innerHTML = `<div class="panel" style="max-width:380px;margin:0 auto"><h1>Nouveau mot de passe</h1>
+  <form id="nf"><label for="np">Nouveau mot de passe (8 caractères minimum)</label>
+  <input id="np" type="password" minlength="8" required><div id="nm"></div>
+  <button class="btn full">Enregistrer</button></form></div>`;
+  $('#nf').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.auth.updateUser({ password: $('#np').value });
+    if (error) { $('#nm').innerHTML = msg('Le changement a échoué. Le lien a peut-être expiré : refaites une demande.', false); return; }
+    flash = 'Mot de passe modifié.';
+    if (location.hash === '#/compte') admin('compte'); else location.hash = '#/compte';
+  });
+}
+sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') setTimeout(newPassword, 0); });
+
+function loginForm(view, mode = 'login') {
+  const reg = mode === 'register';
+  app.innerHTML = `<div class="panel" style="max-width:420px;margin:0 auto"><h1>${reg ? 'Créer un compte' : (view === 'publier' ? 'Publier un bien' : 'Mon compte')}</h1>
+  <p class="sub">${reg ? 'Pour publier vos terrains, maisons, locations ou commerces.' : 'Connectez-vous pour publier et gérer vos annonces.'}</p>
+  <form id="lf">
+  ${reg ? `<label for="r">Type de compte</label><select id="r"><option value="owner">Propriétaire</option><option value="agency">Agence immobilière</option></select>
+    <label for="nm">Nom (ou nom de l'agence)</label><input id="nm" required>
+    <label for="ph">Numéro WhatsApp (ex. 22670000000)</label><input id="ph" type="tel" inputmode="tel" required>` : ''}
+  <label for="e">Email</label><input id="e" type="email" required>
+  <label for="p">Mot de passe${reg ? ' (8 caractères minimum)' : ''}</label><input id="p" type="password" ${reg ? 'minlength="8"' : ''} required>
+  <div id="lm">${msg(flash, false)}</div><button class="btn full">${reg ? 'Créer mon compte' : 'Se connecter'}</button>
+  ${reg ? '' : '<p style="margin-top:14px;text-align:center"><a href="#" id="fp" style="color:var(--green);text-decoration:underline">Mot de passe oublié ?</a></p>'}
+  <p style="margin-top:10px;text-align:center"><a href="#" id="sw" style="color:var(--green);text-decoration:underline">${reg ? 'J\'ai déjà un compte' : 'Créer un compte'}</a></p></form></div>`;
+  $('#sw').addEventListener('click', (e) => { e.preventDefault(); loginForm(view, reg ? 'login' : 'register'); });
+  $('#fp')?.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const email = $('#e').value.trim();
+    if (!email) { $('#lm').innerHTML = msg('Entrez votre email ci-dessus, puis appuyez de nouveau sur « Mot de passe oublié ».', false); return; }
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    $('#lm').innerHTML = error ? msg("L'envoi a échoué. Réessayez dans quelques minutes.", false)
+      : msg('Si ce compte existe, un email avec un lien de réinitialisation vient d\'être envoyé. Vérifiez aussi vos spams.');
+  });
+  $('#lf').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (reg) {
+      const { data, error } = await sb.auth.signUp({ email: $('#e').value, password: $('#p').value,
+        options: { emailRedirectTo: location.origin + location.pathname,
+          data: { role: $('#r').value, name: $('#nm').value, phone: $('#ph').value, whatsapp: $('#ph').value.replace(/\D/g, '') } } });
+      if (error) { $('#lm').innerHTML = msg(/already|registered/i.test(error.message) ? 'Cet email a déjà un compte.' : 'Création impossible. Vérifiez les champs ou réessayez.', false); return; }
+      if (data.user && data.user.identities && data.user.identities.length === 0) { $('#lm').innerHTML = msg('Cet email a déjà un compte.', false); return; }
+      if (data.session) admin(view);
+      else $('#lm').innerHTML = msg('Compte créé. Ouvrez l\'email de confirmation envoyé à votre adresse, puis revenez vous connecter.');
+      return;
+    }
+    const { error } = await sb.auth.signInWithPassword({ email: $('#e').value, password: $('#p').value });
+    if (error) $('#lm').innerHTML = msg('Email ou mot de passe incorrect.', false); else admin(view);
+  });
+}
+
+function publishForm() {
+  return `<div class="panel"><form id="af">
+    <label>Type de bien</label><select id="a_type"><option value="terrain">Terrain</option><option value="maison">Maison</option>
+      <option value="appartement">Appartement</option><option value="commerce">Commerce / boutique / local</option></select>
+    <label>Offre</label><select id="a_offer"><option value="vente">À vendre</option><option value="location">À louer</option></select>
+    <label>Titre</label><input id="a_title" required placeholder="Parcelle 500 m² à Ouaga 2000">
+    <div class="row"><div><label>Ville</label><input id="a_city" required></div><div><label>Quartier</label><input id="a_quarter"></div></div>
+    <div class="row"><div><label id="a_pl">Prix (FCFA)</label><input id="a_price" type="number" inputmode="numeric" required></div>
+    <div><label>Surface (m²)</label><input id="a_area" type="number" inputmode="numeric"></div></div>
+    <div id="a_t"><label>Document (ACD, TF, permis…)</label><input id="a_doc"></div>
+    <div id="a_r" style="display:none"><label>Nombre de pièces</label><input id="a_rooms" type="number" inputmode="numeric"></div>
+    <div id="a_d" style="display:none"><label>Caution (FCFA)</label><input id="a_dep" type="number" inputmode="numeric"></div>
+    <div id="a_det" style="display:none"><h2>Précisions</h2>
+      <div class="row"><div><label>Chambres</label><input id="a_ch" type="number" inputmode="numeric"></div>
+      <div><label>Salons</label><input id="a_sa" type="number" inputmode="numeric"></div>
+      <div><label>Douches / WC</label><input id="a_do" type="number" inputmode="numeric"></div></div>
+      <label>Équipements</label>
+      <div id="a_eq" class="chips">${EQUIP.map((x) => `<label class="chk"><input type="checkbox" value="${x}">${x}</label>`).join('')}</div>
+      <div id="a_cond"><label>Conditions de location (ex. 3 mois d'avance + 1 mois de caution)</label><input id="a_conditions"></div>
+    </div>
+    <label>Description</label><textarea id="a_desc" rows="4" placeholder="Décrivez le bien : état, environnement, points forts, accès…"></textarea>
+    <label>Position GPS (facultatif)</label>
+    <div class="row"><div><input id="a_lat" placeholder="Latitude" inputmode="decimal"></div><div><input id="a_lng" placeholder="Longitude" inputmode="decimal"></div></div>
+    <button type="button" class="btn line sm" id="a_gps" style="margin-top:8px">📍 Utiliser ma position actuelle</button>
+    <label>Photos (la première sera la photo principale)</label>
+    <div id="a_old" class="pv"></div>
+    <input id="a_files" type="file" accept="image/*" multiple>
+    <div id="a_prev" class="pv"></div>
+    <label>Vidéo (facultatif, 40 Mo maximum)</label><input id="a_video" type="file" accept="video/*">
+    <div id="af_m"></div><button class="btn full">Enregistrer l'annonce</button></form></div>`;
+}
+function syncForm() {
+  const t = $('#a_type').value, o = $('#a_offer').value;
+  $('#a_t').style.display = t === 'terrain' ? '' : 'none';
+  $('#a_r').style.display = (t === 'maison' || t === 'appartement') ? '' : 'none';
+  $('#a_d').style.display = o === 'location' ? '' : 'none';
+  $('#a_pl').textContent = o === 'location' ? 'Loyer mensuel (FCFA)' : 'Prix (FCFA)';
+  $('#a_det').style.display = t === 'terrain' ? 'none' : '';
+  $('#a_cond').style.display = o === 'location' ? '' : 'none';
+}
+function fillForm(p) {
+  $('#a_type').value = p.type; $('#a_offer').value = p.offer || 'vente';
+  $('#a_title').value = p.title || ''; $('#a_city').value = p.city || ''; $('#a_quarter').value = p.quarter || '';
+  $('#a_price').value = p.price ?? ''; $('#a_area').value = p.area_m2 ?? ''; $('#a_doc').value = p.doc_type || '';
+  $('#a_rooms').value = p.rooms ?? ''; $('#a_dep').value = p.deposit ?? ''; $('#a_desc').value = p.description || '';
+  $('#a_lat').value = p.lat ?? ''; $('#a_lng').value = p.lng ?? '';
+  const d = p.details || {};
+  $('#a_ch').value = d.chambres ?? ''; $('#a_sa').value = d.salons ?? ''; $('#a_do').value = d.douches ?? '';
+  $('#a_conditions').value = d.conditions || '';
+  document.querySelectorAll('#a_eq input').forEach((i) => { i.checked = (d.equip || []).includes(i.value); });
+  syncForm();
+}
+
+async function admin(view, editId) {
+  const { data } = await sb.auth.getSession();
+  user = data.session?.user ?? null;
+  if (!user) { loginForm(view); return; }
+  await loadProfile();
+  if (view === 'gestion') { gestion(); return; }
+
+  if (view === 'publier') {
+    let edit = null;
+    if (editId) edit = (await sb.from('properties').select('*').eq('id', editId).maybeSingle()).data;
+    app.innerHTML = `<h1>${edit ? 'Modifier l\'annonce' : 'Publier un bien'}</h1>
+      ${!edit && profile?.role !== 'admin' ? '<p class="sub">Votre annonce sera vérifiée avant d\'être visible par les visiteurs.</p>' : ''}
+      <div id="am">${msg(flash)}</div>${publishForm()}`;
+    flash = '';
+    $('#a_type').addEventListener('change', syncForm); $('#a_offer').addEventListener('change', syncForm);
+    $('#a_gps').addEventListener('click', () => {
+      const m = $('#af_m');
+      if (!navigator.geolocation) { m.innerHTML = msg("La localisation n'est pas disponible sur cet appareil.", false); return; }
+      m.innerHTML = msg('Recherche de votre position…');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { $('#a_lat').value = pos.coords.latitude.toFixed(6); $('#a_lng').value = pos.coords.longitude.toFixed(6); m.innerHTML = msg('Position ajoutée au formulaire.'); },
+        () => { m.innerHTML = msg('Position refusée. Autorisez la localisation ou saisissez les coordonnées.', false); });
+    });
+    keepPhotos = [...(edit?.photos || [])]; paintOld();
+    $('#a_old').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-i]'); if (!b) return;
+      keepPhotos.splice(Number(b.dataset.i), 1); paintOld();
+    });
+    $('#a_files').addEventListener('change', () => {
+      $('#a_prev').innerHTML = [...$('#a_files').files].map((f) => `<div class="ph" style="background-image:url('${URL.createObjectURL(f)}')"></div>`).join('');
+    });
+    if (edit) fillForm(edit);
+    $('#af').addEventListener('submit', (e) => saveBien(e, edit));
+    return;
+  }
+
+  const mine = await sb.from('properties').select('*').eq('owner_id', user.id).order('created_at', { ascending:false });
+  const reqs = await sb.from('visit_requests').select('*, properties(title)').order('created_at', { ascending:false }).limit(30);
+  const list = mine.data || [], rq = reqs.data || [];
+  const pay = (await sb.from('payout_accounts').select('*').eq('owner_id', user.id).maybeSingle()).data;
+  const decl = (await sb.from('rent_payments').select('*, tenants(first_name,last_name,property_id)').eq('owner_id', user.id).eq('status', 'declared')).data || [];
+  const paidNow = (await sb.from('rent_payments').select('id', { count:'exact', head:true }).eq('owner_id', user.id).eq('period', ym()).eq('status', 'confirmed')).count || 0;
+  app.innerHTML = `<div class="row" style="justify-content:space-between"><h1>Mon compte</h1>
+    <button class="btn line sm" onclick="logout()">Déconnexion</button></div>
+  <p class="meta" style="margin-bottom:10px">${esc(user.email)} · ${esc(ROLE[profile?.role] || '')}</p>
+  <div class="row"><a class="btn sm" href="#/publier">+ Publier un bien</a>
+  <a class="btn line sm" href="#/finances">Tableau financier</a>
+  ${profile?.role === 'admin' ? '<a class="btn line sm" href="#/gestion">Tableau de bord administrateur</a>' : ''}</div>
+  <div id="am">${msg(flash)}</div>
+  ${decl.length ? `<div class="msg" style="background:#fff3d6;color:#7a5400">🔔 ${decl.length} paiement(s) de loyer à confirmer : ${decl.map((d) => `<a href="#/locataires/${d.tenants?.property_id}" style="text-decoration:underline">${esc(d.tenants?.first_name)} ${esc(d.tenants?.last_name)}</a>`).join(', ')}</div>` : ''}
+  ${paidNow ? `<div class="msg ok">✔ ${paidNow} loyer(s) payé(s) ce mois-ci.</div>` : ''}
+  <h2>Numéro de dépôt (loyers)</h2>
+  <form id="pyf" class="panel"><p class="meta">Vos locataires verront ce numéro pour vous payer leur loyer.</p>
+    <label for="po">Opérateur</label><select id="po"><option>Orange Money</option><option>Moov Money</option><option>Coris Money</option><option>Autre</option></select>
+    <label for="pd">Numéro de dépôt</label><input id="pd" type="tel" inputmode="tel" value="${esc(pay?.number)}" required>
+    <div id="pym"></div><button class="btn sm" style="margin-top:12px">Enregistrer</button></form>
+  ${profile ? `<h2>Mes coordonnées</h2><form id="pf" class="panel">
+    <label for="pn">Nom ou agence</label><input id="pn" value="${esc(profile.name)}">
+    <label for="pw">Numéro WhatsApp affiché sur vos annonces</label><input id="pw" type="tel" inputmode="tel" value="${esc(profile.whatsapp)}">
+    <div id="pm"></div><button class="btn sm" style="margin-top:12px">Enregistrer</button></form>` : ''}
+  <h2>Mes annonces (${list.length})</h2>
+  ${list.length ? '' : '<p class="meta">Aucune annonce pour l\'instant. Appuyez sur « Publier un bien ».</p>'}
+  ${list.map((p) => `<div class="item"><div class="thumb" ${p.photos?.[0] ? `style="background-image:url('${esc(p.photos[0])}')"` : ''}></div>
+    <div class="grow"><b>${esc(p.title)}</b><span class="meta">${fcfa(p.price)} · ${esc(TYPES[p.type] || '')} · ${isRent(p) ? 'À louer' : 'À vendre'} · ${p.published ? 'Visible' : 'Masquée'}</span>
+    <span class="meta">${APPROVAL[p.approval] || ''}</span>
+    <div class="row" style="margin-top:6px"><select style="width:auto" onchange="setStatus('${p.id}',this.value)">
+      ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === p.status ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    ${isRent(p) ? `<a class="btn sm" href="#/locataires/${p.id}">Locataires</a>` : ''}
+    <a class="btn line sm" href="#/modifier/${p.id}">Modifier</a>
+    <button class="btn line sm" onclick="togglePub('${p.id}',${!p.published})">${p.published ? 'Masquer' : 'Afficher'}</button>
+    <button class="btn danger sm" onclick="removeBien('${p.id}')">Supprimer</button></div></div></div>`).join('')}
+  <h2>Demandes de visite</h2>
+  ${rq.length ? '' : '<p class="meta">Aucune demande pour l\'instant.</p>'}
+  ${rq.map((r) => `<div class="item"><div class="grow"><b>${esc(r.name)} · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></b>
+    <span class="meta">${esc(r.properties?.title)} — ${new Date(r.created_at).toLocaleDateString('fr-FR')}</span>
+    ${r.message ? `<div>${esc(r.message)}</div>` : ''}</div></div>`).join('')}`;
+  flash = '';
+  if (pay?.operator) $('#po').value = pay.operator;
+  $('#pyf').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.from('payout_accounts').upsert({ owner_id: user.id, operator: $('#po').value, number: $('#pd').value.replace(/\D/g, '') });
+    $('#pym').innerHTML = error ? msg("L'enregistrement a échoué. Avez-vous exécuté la mise à jour SQL ?", false) : msg('Numéro de dépôt enregistré.');
+  });
+  $('#pf')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.from('profiles').update({ name: $('#pn').value, whatsapp: $('#pw').value.replace(/\D/g, '') }).eq('id', user.id);
+    $('#pm').innerHTML = error ? msg("L'enregistrement a échoué.", false) : msg('Coordonnées enregistrées.');
+  });
+}
+
+async function saveBien(e, edit) {
+  e.preventDefault();
+  const m = $('#af_m'); m.innerHTML = msg('Enregistrement… (les vidéos peuvent prendre un moment)');
+  const up = async (f) => {
+    const path = `${user.id}/${Date.now()}-${f.name.replace(/[^\w.]/g, '_')}`;
+    const { error } = await sb.storage.from('photos').upload(path, f);
+    if (error) throw error;
+    return sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+  };
+  try {
+    const photos = [...keepPhotos];
+    for (const f of $('#a_files').files) photos.push(await up(await shrink(f)));
+    let video_url = edit?.video_url || null;
+    const v = $('#a_video').files[0];
+    if (v) {
+      if (v.size > 40 * 1024 * 1024) { m.innerHTML = msg('La vidéo dépasse 40 Mo. Choisissez un clip plus court.', false); return; }
+      video_url = await up(v);
+    }
+    const t = $('#a_type').value;
+    const details = t === 'terrain' ? null : {
+      chambres: num($('#a_ch').value), salons: num($('#a_sa').value), douches: num($('#a_do').value),
+      equip: [...document.querySelectorAll('#a_eq input:checked')].map((i) => i.value),
+      conditions: $('#a_offer').value === 'location' ? $('#a_conditions').value : '' };
+    const row = {
+      type: $('#a_type').value, offer: $('#a_offer').value, title: $('#a_title').value,
+      city: $('#a_city').value, quarter: $('#a_quarter').value, price: Number($('#a_price').value),
+      area_m2: num($('#a_area').value), rooms: num($('#a_rooms').value), deposit: num($('#a_dep').value),
+      doc_type: $('#a_doc').value, description: $('#a_desc').value, photos, video_url,
+      lat: fnum($('#a_lat').value), lng: fnum($('#a_lng').value), details };
+    let res;
+    if (edit) res = await sb.from('properties').update(row).eq('id', edit.id);
+    else res = await sb.from('properties').insert({ ...row, approval: profile?.role === 'admin' ? 'approved' : 'pending' });
+    if (res.error) throw res.error;
+  } catch (err) {
+    m.innerHTML = msg("L'enregistrement a échoué. Vérifiez les champs, les fichiers et la mise à jour SQL.", false); return;
+  }
+  items = null;
+  flash = edit ? 'Annonce modifiée.' : (profile?.role === 'admin' ? 'Bien publié.' : 'Annonce envoyée. Elle sera visible après validation.');
+  location.hash = '#/compte';
+}
+
+async function gestion() {
+  if (profile?.role !== 'admin') { app.innerHTML = '<p>Accès réservé à l\'administrateur.</p><br><a class="btn line" href="#/compte">Retour</a>'; return; }
+  const all = (await sb.from('properties').select('*').order('created_at', { ascending:false })).data || [];
+  const ids = [...new Set(all.map((p) => p.owner_id))];
+  const pr = ids.length ? (await sb.from('profiles').select('id,name,role,whatsapp').in('id', ids)).data || [] : [];
+  const who = Object.fromEntries(pr.map((x) => [x.id, x]));
+  const count = (a) => all.filter((p) => p.approval === a).length;
+  const list = all.filter((p) => p.approval === gTab);
+  app.innerHTML = `<a href="#/compte" class="meta">‹ Mon compte</a>
+  <h1 style="margin-top:8px">Tableau de bord administrateur</h1>
+  <p class="sub">${all.length} annonce(s) au total.</p>
+  <div class="row" style="margin-bottom:8px">${[['pending', 'En attente'], ['approved', 'Publiées'], ['rejected', 'Refusées']]
+    .map(([k, l]) => `<button class="btn ${gTab === k ? '' : 'line'} sm" onclick="setTab('${k}')">${l} (${count(k)})</button>`).join('')}</div>
+  ${list.length ? '' : '<p class="meta">Aucune annonce dans cette liste.</p>'}
+  ${list.map((p) => { const o = who[p.owner_id] || {}; return `<div class="item"><div class="thumb" ${p.photos?.[0] ? `style="background-image:url('${esc(p.photos[0])}')"` : ''}></div>
+    <div class="grow"><b>${esc(p.title)}</b><span class="meta">${fcfa(p.price)} · ${esc(TYPES[p.type] || '')} · ${isRent(p) ? 'À louer' : 'À vendre'}</span>
+    <span class="meta">Par ${esc(o.name || 'inconnu')} (${esc(ROLE[o.role] || '')})${o.whatsapp ? ' · ' + esc(o.whatsapp) : ''}</span>
+    <div class="row" style="margin-top:6px"><a class="btn line sm" href="#/bien/${p.id}">Voir</a>
+    ${p.approval !== 'approved' ? `<button class="btn sm" onclick="setApproval('${p.id}','approved')">Approuver</button>` : ''}
+    ${p.approval !== 'rejected' ? `<button class="btn danger sm" onclick="setApproval('${p.id}','rejected')">Refuser</button>` : ''}
+    <button class="btn danger sm" onclick="removeBien('${p.id}',true)">Supprimer</button></div></div></div>`; }).join('')}`;
+}
+function setTab(k) { gTab = k; gestion(); }
+async function setApproval(id, approval) { await sb.from('properties').update({ approval }).eq('id', id); items = null; gestion(); }
+
+async function setStatus(id, status) { await sb.from('properties').update({ status }).eq('id', id); items = null; admin('compte'); }
+async function togglePub(id, published) { await sb.from('properties').update({ published }).eq('id', id); items = null; admin('compte'); }
+async function removeBien(id, fromAdmin) {
+  if (!confirm('Supprimer cette annonce définitivement ?')) return;
+  await sb.from('properties').delete().eq('id', id); items = null;
+  if (fromAdmin) gestion(); else admin('compte');
+}
+async function logout() { await sb.auth.signOut(); profile = null; route(); }
+
+/* ---------- Locataires et loyers ---------- */
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const ym = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const monthLabel = (p) => { const [y, m] = p.split('-'); return `${MONTHS[Number(m) - 1]} ${y}`; };
+const waNum = (v) => { const d = String(v || '').replace(/\D/g, ''); return d.length === 8 ? '226' + d : d; };
+const tenantLink = (t) => `${location.origin}${location.pathname}#/locataire/${t.access_code}`;
+const ID_TYPES = ['Carte nationale d\'identité', 'Passeport', 'Permis de conduire', 'Autre'];
+const idOptions = () => ID_TYPES.map((x) => `<option>${x}</option>`).join('');
+let curTenants = {};
+function rentState(t, pay) {
+  if (pay?.status === 'confirmed') return ['ok', '✔ Loyer payé'];
+  if (pay) return ['wait', '⏳ Paiement déclaré, à confirmer'];
+  return new Date().getDate() > t.due_day ? ['late', '⚠ Loyer en retard'] : ['due', `À payer avant le ${t.due_day}`];
+}
+
+/* ---------- Historique, reçus PDF ---------- */
+const money = (n) => String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+let rcpCtx = {}, curReceipts = {};
+function dlReceipt(id) {
+  const r = curReceipts[id];
+  if (!r) return;
+  if (!window.jspdf) { alert('Le module PDF ne s\'est pas chargé. Vérifiez votre connexion et réessayez.'); return; }
+  const d = new window.jspdf.jsPDF();
+  d.setFontSize(20); d.text('REÇU DE LOYER', 105, 25, { align: 'center' });
+  d.setFontSize(10); d.text(r.no, 105, 32, { align: 'center' });
+  d.setDrawColor(15, 92, 77); d.line(20, 38, 190, 38);
+  d.setFontSize(12);
+  let y = 52;
+  [['Date', r.date], ['Bailleur', r.landlord], ['Locataire', r.tenant], ['Logement', r.property], ['Période', r.period],
+    ['Montant reçu', r.amount], ['Mode de paiement', r.method], ['Référence', r.ref]].forEach(([k, v]) => {
+    d.setFont('helvetica', 'bold'); d.text(k + ' :', 20, y);
+    d.setFont('helvetica', 'normal'); d.text(String(v || '-'), 70, y, { maxWidth: 120 }); y += 11;
+  });
+  d.line(20, y + 2, 190, y + 2);
+  d.setFontSize(10);
+  d.text('Ce reçu atteste du paiement du loyer indiqué ci-dessus.', 20, y + 12);
+  d.text('Établi via la plateforme ' + CFG.AGENCE + '.', 20, y + 19);
+  d.save(`recu-loyer-${r.periodRaw}.pdf`);
+}
+function historyHTML(t, pays) {
+  const cur = ym(), by = Object.fromEntries(pays.map((x) => [x.period, x]));
+  const start = String(t.start_date || t.created_at || new Date().toISOString()).slice(0, 7);
+  const first = [start, ...pays.map((x) => x.period)].sort()[0];
+  const out = [];
+  let [y, m] = first.split('-').map(Number);
+  const [cy, cm] = cur.split('-').map(Number);
+  while (y < cy || (y === cy && m <= cm)) { out.push(`${y}-${String(m).padStart(2, '0')}`); if (++m > 12) { m = 1; y++; } }
+  if (!out.length) return '<p class="meta">Aucun historique pour le moment.</p>';
+  return out.reverse().map((per) => {
+    const x = by[per];
+    if (x && x.status === 'confirmed' && x.id) {
+      curReceipts[x.id] = { no: 'RC-' + String(x.id).slice(0, 8).toUpperCase(), date: new Date(x.paid_at || Date.now()).toLocaleDateString('fr-FR'),
+        landlord: rcpCtx.landlord, tenant: `${t.first_name} ${t.last_name}`, property: rcpCtx.property, period: monthLabel(per), periodRaw: per,
+        amount: money(x.amount), method: x.method, ref: x.reference };
+    }
+    const st = x ? (x.status === 'confirmed' ? ['ok', 'Payé'] : ['wait', 'À confirmer']) : (per === cur ? ['due', 'En cours'] : ['late', 'Impayé']);
+    return `<div class="item" style="padding:8px 0"><div class="grow"><b>${monthLabel(per)}</b>
+      <span class="meta">${x ? fcfa(x.amount) + (x.method ? ' · ' + esc(x.method) : '') : fcfa(t.rent)}</span></div>
+      <span class="st ${st[0]}">${st[1]}</span>${curReceipts[x?.id] ? `<button class="btn line sm" onclick="dlReceipt('${x.id}')">Reçu PDF</button>` : ''}</div>`;
+  }).join('');
+}
+
+async function locataires(pid) {
+  const { data } = await sb.auth.getSession();
+  user = data.session?.user ?? null;
+  if (!user) { loginForm('compte'); return; }
+  await loadProfile();
+  const p = (await sb.from('properties').select('*').eq('id', pid).maybeSingle()).data;
+  if (!p) { app.innerHTML = '<p>Annonce introuvable.</p><br><a class="btn line" href="#/compte">Retour</a>'; return; }
+  const period = ym();
+  const ts = (await sb.from('tenants').select('*').eq('property_id', pid).eq('active', true).order('created_at')).data || [];
+  const allPays = ts.length ? (await sb.from('rent_payments').select('*').in('tenant_id', ts.map((t) => t.id))).data || [] : [];
+  const pays = allPays.filter((x) => x.period === period);
+  const allBy = {};
+  allPays.forEach((x) => { (allBy[x.tenant_id] = allBy[x.tenant_id] || []).push(x); });
+  rcpCtx = { property: p.title, landlord: (await sb.from('profiles').select('name').eq('id', p.owner_id).maybeSingle()).data?.name || 'Bailleur' };
+  const pay = (await sb.from('payout_accounts').select('*').eq('owner_id', p.owner_id).maybeSingle()).data;
+  const byT = Object.fromEntries(pays.map((x) => [x.tenant_id, x]));
+  curTenants = Object.fromEntries(ts.map((t) => [t.id, t]));
+  const paid = pays.filter((x) => x.status === 'confirmed');
+  const total = paid.reduce((a, x) => a + Number(x.amount), 0);
+  app.innerHTML = `<a href="#/compte" class="meta">‹ Mon compte</a>
+  <h1 style="margin-top:8px">Locataires</h1>
+  <p class="sub">${esc(p.title)} · ${monthLabel(period)}</p>
+  ${pay?.number ? '' : msg('Renseignez votre numéro de dépôt dans « Mon compte » pour que vos locataires puissent payer.', false)}
+  <div class="facts"><div><b>Payés ce mois</b>${paid.length} / ${ts.length}</div><div><b>Encaissé</b>${fcfa(total)}</div></div>
+  <div id="tm">${msg(flash)}</div>
+  ${ts.length ? '' : '<p class="meta">Aucun locataire pour l\'instant.</p>'}
+  ${ts.map((t) => {
+    const x = byT[t.id], [cls, label] = rentState(t, x);
+    const remind = `Bonjour ${t.first_name}, votre loyer de ${fcfa(t.rent)} pour ${monthLabel(period)} (échéance le ${t.due_day}) n'a pas encore été reçu. Vous pouvez le régler ici : ${tenantLink(t)}`;
+    return `<div class="panel" style="margin-top:12px">
+    <div class="row" style="justify-content:space-between"><b>${esc(t.first_name)} ${esc(t.last_name)}</b><span class="st ${cls}">${label}</span></div>
+    <p class="meta">${fcfa(t.rent)} / mois · échéance le ${t.due_day}${t.start_date ? ' · depuis le ' + new Date(t.start_date).toLocaleDateString('fr-FR') : ''}</p>
+    <p class="meta">📞 ${esc(t.phone)} · ✉ ${esc(t.email)}<br>📍 ${esc(t.address)}<br>🪪 ${esc(t.id_type)} ${esc(t.id_number)}</p>
+    ${t.last_reminded_at ? `<p class="meta">✉ Dernier rappel email envoyé le ${new Date(t.last_reminded_at).toLocaleDateString('fr-FR')}</p>` : ''}
+    ${x ? `<p class="meta">${x.status === 'confirmed' ? 'Payé' : 'Déclaré'} le ${new Date(x.paid_at).toLocaleDateString('fr-FR')} · ${esc(x.method)} ${esc(x.reference)}</p>` : ''}
+    <details style="margin-top:6px"><summary class="meta">Historique des paiements</summary>${historyHTML(t, allBy[t.id] || [])}</details>
+    <div class="row" style="margin-top:8px">
+      ${x?.status === 'declared' ? `<button class="btn sm" onclick="confirmPay('${x.id}','${pid}')">Confirmer le paiement</button>` : ''}
+      ${!x ? `<button class="btn sm" onclick="markPaid('${t.id}','${pid}')">Marquer payé</button>` : ''}
+      ${cls === 'late' ? `<a class="btn danger sm" target="_blank" rel="noopener" href="${wa(remind, waNum(t.phone))}">Rappel WhatsApp</a>
+        ${t.email ? `<a class="btn danger sm" href="mailto:${esc(t.email)}?subject=${encodeURIComponent('Rappel de loyer')}&body=${encodeURIComponent(remind)}">Rappel email</a>` : ''}` : ''}
+      <button class="btn line sm" onclick="copyLink('${t.id}')">Copier le lien</button>
+      <a class="btn line sm" target="_blank" rel="noopener" href="${wa(`Bonjour ${t.first_name}, voici votre espace locataire pour payer votre loyer et compléter vos informations : ${tenantLink(t)}`, waNum(t.phone))}">Envoyer le lien</a>
+      <button class="btn danger sm" onclick="removeTenant('${t.id}','${pid}')">Retirer</button></div></div>`; }).join('')}
+  <details class="panel" style="margin-top:14px"><summary><b>+ Ajouter un locataire</b></summary>
+  <form id="tf"><div class="row"><div><label>Nom</label><input id="t_ln" required></div><div><label>Prénom</label><input id="t_fn" required></div></div>
+    <div class="row"><div><label>Téléphone</label><input id="t_ph" type="tel" inputmode="tel" required></div><div><label>Email</label><input id="t_em" type="email"></div></div>
+    <label>Adresse</label><input id="t_ad">
+    <div class="row"><div><label>Pièce d'identité</label><select id="t_it">${idOptions()}</select></div><div><label>Numéro de la pièce</label><input id="t_in"></div></div>
+    <div class="row"><div><label>Loyer mensuel (FCFA)</label><input id="t_rent" type="number" inputmode="numeric" required value="${p.price}"></div>
+    <div><label>Jour d'échéance (1 à 28)</label><input id="t_due" type="number" min="1" max="28" value="5" required></div></div>
+    <label>Date d'entrée</label><input id="t_sd" type="date">
+    <button class="btn full">Ajouter le locataire</button></form></details>`;
+  flash = '';
+  $('#tf').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.from('tenants').insert({ property_id: pid, owner_id: p.owner_id,
+      first_name: $('#t_fn').value, last_name: $('#t_ln').value, email: $('#t_em').value, phone: $('#t_ph').value,
+      address: $('#t_ad').value, id_type: $('#t_it').value, id_number: $('#t_in').value,
+      rent: Number($('#t_rent').value), due_day: Number($('#t_due').value), start_date: $('#t_sd').value || null });
+    if (error) { $('#tm').innerHTML = msg("L'ajout a échoué. Vérifiez les champs et la mise à jour SQL.", false); return; }
+    flash = 'Locataire ajouté. Envoyez-lui son lien pour qu\'il complète ses informations.'; locataires(pid);
+  });
+}
+async function confirmPay(id, pid) { await sb.from('rent_payments').update({ status:'confirmed' }).eq('id', id); flash = 'Paiement confirmé.'; locataires(pid); }
+async function markPaid(tid, pid) {
+  const t = curTenants[tid];
+  const method = prompt('Mode de paiement reçu (Espèces, Orange Money, Moov Money…)', 'Espèces');
+  if (method === null) return;
+  const { error } = await sb.from('rent_payments').insert({ tenant_id: tid, owner_id: t.owner_id, period: ym(), amount: t.rent, method, status: 'confirmed' });
+  if (error) alert("L'enregistrement a échoué."); else flash = 'Paiement enregistré.';
+  locataires(pid);
+}
+async function removeTenant(tid, pid) {
+  if (!confirm('Retirer ce locataire ? Son historique de paiements est conservé.')) return;
+  await sb.from('tenants').update({ active:false }).eq('id', tid); locataires(pid);
+}
+async function copyLink(tid) {
+  const l = tenantLink(curTenants[tid]);
+  try { await navigator.clipboard.writeText(l); alert('Lien copié.'); } catch (e) { prompt('Copiez ce lien :', l); }
+}
+
+/* ---------- Tableau financier ---------- */
+let finYear = new Date().getFullYear();
+async function finances() {
+  const { data } = await sb.auth.getSession();
+  user = data.session?.user ?? null;
+  if (!user) { loginForm('compte'); return; }
+  const y = finYear, nowY = new Date().getFullYear(), cm = new Date().getMonth();
+  const rows = (await sb.from('rent_payments').select('period,amount').eq('owner_id', user.id).eq('status', 'confirmed').like('period', `${y}-%`)).data || [];
+  const act = (await sb.from('tenants').select('rent').eq('owner_id', user.id).eq('active', true)).data || [];
+  const byM = Array(12).fill(0);
+  rows.forEach((r) => { byM[Number(r.period.slice(5, 7)) - 1] += Number(r.amount); });
+  const total = byM.reduce((a, b) => a + b, 0);
+  const expected = act.reduce((a, t) => a + Number(t.rent), 0);
+  const max = Math.max(...byM, 1), L = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  app.innerHTML = `<a href="#/compte" class="meta">‹ Mon compte</a>
+  <h1 style="margin-top:8px">Tableau financier</h1>
+  <div class="row" style="justify-content:space-between;margin:8px 0">
+    <button class="btn line sm" onclick="setYear(-1)">‹</button><b>${y}</b><button class="btn line sm" onclick="setYear(1)">›</button></div>
+  <div class="facts"><div><b>Recettes ${y}</b>${fcfa(total)}</div>
+  ${y === nowY ? `<div><b>Ce mois (${MONTHS[cm]})</b>${fcfa(byM[cm])}</div><div><b>Loyers attendus / mois</b>${fcfa(expected)}</div>
+    <div><b>Reste à encaisser</b>${fcfa(Math.max(expected - byM[cm], 0))}</div>` : `<div><b>Moyenne mensuelle</b>${fcfa(Math.round(total / 12))}</div>`}</div>
+  <div class="panel"><div class="bars">${byM.map((v, i) => `<div class="bcol"><div class="track"><div class="bar" style="height:${Math.round(v / max * 100)}%" title="${fcfa(v)}"></div></div><span>${L[i]}</span></div>`).join('')}</div></div>
+  <h2>Détail par mois</h2>
+  ${byM.map((v, i) => `<div class="item" style="padding:8px 0"><div class="grow">${MONTHS[i]}</div><b>${fcfa(v)}</b></div>`).join('')}`;
+}
+function setYear(d) { finYear += d; finances(); }
+
+/* ---------- Espace locataire (sans compte, par lien) ---------- */
+async function locataire(code) {
+  app.innerHTML = '<p class="meta">Chargement…</p>';
+  const { data, error } = await sb.rpc('tenant_get', { code });
+  if (error || !data) { app.innerHTML = '<div class="panel"><h1>Lien invalide</h1><p>Ce lien n\'est pas valide ou n\'est plus actif. Contactez votre bailleur.</p></div>'; return; }
+  const { tenant: t, property: p, landlord: l, payments } = data;
+  const period = ym(), pays = payments || [];
+  rcpCtx = { property: p.title, landlord: l?.name || 'Bailleur' };
+  const cur = pays.find((x) => x.period === period);
+  const [cls, label] = rentState(t, cur);
+  app.innerHTML = `<h1>Espace locataire</h1>
+  <p class="sub">${esc(p.title)} · ${esc([p.quarter, p.city].filter(Boolean).join(', '))}</p>
+  <div class="panel"><b>Loyer de ${monthLabel(period)}</b>
+    <div class="price" style="font-size:1.5rem;margin:4px 0">${fcfa(t.rent)}</div><span class="st ${cls}">${label}</span>
+    ${cur ? '' : (l?.pay_number ? `<div class="msg" style="background:#eef2ee">Envoyez <b>${fcfa(t.rent)}</b> par <b>${esc(l.pay_operator || 'Mobile Money')}</b> au numéro de dépôt <b>${esc(l.pay_number)}</b>${l.name ? ' (' + esc(l.name) + ')' : ''}, puis saisissez la référence de la transaction ci-dessous.</div>
+    <form id="pf2"><label for="pm2">Mode de paiement</label><select id="pm2"><option>Orange Money</option><option>Moov Money</option><option>Coris Money</option><option>Autre</option></select>
+    <label for="pr">Référence de la transaction</label><input id="pr" required>
+    <div id="pmsg"></div><button class="btn full">J'ai payé</button></form>`
+      : '<p class="meta" style="margin-top:8px">Votre bailleur n\'a pas encore renseigné son numéro de dépôt. Contactez-le.</p>')}
+  </div>
+  <h2>Historique</h2>
+  ${historyHTML(t, pays)}
+  <h2>Mes informations</h2>
+  <form id="idf" class="panel">
+    <div class="row"><div><label>Nom</label><input id="i_ln" value="${esc(t.last_name)}" required></div><div><label>Prénom</label><input id="i_fn" value="${esc(t.first_name)}" required></div></div>
+    <div class="row"><div><label>Téléphone</label><input id="i_ph" type="tel" value="${esc(t.phone)}"></div><div><label>Email</label><input id="i_em" type="email" value="${esc(t.email)}"></div></div>
+    <label>Adresse</label><input id="i_ad" value="${esc(t.address)}">
+    <div class="row"><div><label>Pièce d'identité</label><select id="i_it">${idOptions()}</select></div><div><label>Numéro de la pièce</label><input id="i_in" value="${esc(t.id_number)}"></div></div>
+    <div id="imsg"></div><button class="btn sm" style="margin-top:12px">Enregistrer mes informations</button></form>
+  <p class="meta" style="margin-top:10px">Ces informations ne sont visibles que par votre bailleur.</p>`;
+  if (t.id_type) $('#i_it').value = t.id_type;
+  $('#pf2')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.rpc('tenant_declare', { code, p_period: period, p_method: $('#pm2').value, p_ref: $('#pr').value });
+    if (error) { $('#pmsg').innerHTML = msg("L'envoi a échoué. Réessayez.", false); return; }
+    locataire(code);
+  });
+  $('#idf').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.rpc('tenant_update', { code, p_first: $('#i_fn').value, p_last: $('#i_ln').value, p_email: $('#i_em').value,
+      p_phone: $('#i_ph').value, p_address: $('#i_ad').value, p_id_type: $('#i_it').value, p_id_number: $('#i_in').value });
+    $('#imsg').innerHTML = error ? msg("L'enregistrement a échoué.", false) : msg('Informations enregistrées.');
+  });
+}
+
+/* ---------- Routage ---------- */
+function route() {
+  const parts = (location.hash.replace(/^#/, '') || '/').split('/');
+  const key = parts[1] || '';
+  window.scrollTo(0, 0);
+  curView = key;
+  const isHome = !['bien', 'compte', 'admin', 'publier', 'favoris', 'gestion', 'modifier', 'locataires', 'locataire', 'finances'].includes(key) && !SECTIONS[key];
+  document.body.classList.toggle('home', isHome);
+  $('#nav').style.display = (isHome || key === 'locataire') ? 'none' : '';
+  paintNav(({ admin:'compte', gestion:'compte', modifier:'publier', bien:'', locataires:'compte', locataire:'', finances:'compte' })[key] ?? key);
+  if (key === 'bien') bien(parts[2]);
+  else if (key === 'compte' || key === 'admin') admin('compte');
+  else if (key === 'gestion') admin('gestion');
+  else if (key === 'publier') admin('publier');
+  else if (key === 'modifier') admin('publier', parts[2]);
+  else if (key === 'finances') finances();
+  else if (key === 'locataires') locataires(parts[2]);
+  else if (key === 'locataire') locataire(parts[2]);
+  else if (key === 'favoris') favoris();
+  else catalogue(SECTIONS[key] ? key : '');
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
